@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80 in 8 Trainer</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --ink: #1c1c1a;
+    --muted: #6b6a66;
+    --line: #e2e0d9;
+    --accent: #2f5d8a;
+    --accent-ink: #ffffff;
+    --good: #2e7d4f;
+    --bad: #b93a3a;
+    --good-bg: #e6f4ea;
+    --bad-bg: #fbe7e7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614;
+      --card: #201f1c;
+      --ink: #ecebe6;
+      --muted: #9b9a94;
+      --line: #34332f;
+      --accent: #7fb0e0;
+      --accent-ink: #10202f;
+      --good: #7fd19a;
+      --bad: #f08c8c;
+      --good-bg: #1e3326;
+      --bad-bg: #3a2020;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { flex: 1 1 130px; padding: 10px 8px; border: 1px solid var(--line); background: transparent; color: var(--ink);
+    border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+  .tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .row.three { grid-template-columns: 1fr 1fr 1fr; }
+  input[type=number], input[type=text] { width: 100%; padding: 10px 12px; font-size: 1.1rem; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--bg); color: var(--ink); }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink);
+    cursor: pointer; font-size: 0.95rem; }
+  .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn { display: inline-block; padding: 12px 22px; font-size: 1.05rem; border-radius: 8px; border: none; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn + .btn { margin-left: 8px; }
+  .rule { font-size: 0.92rem; color: var(--muted); border-left: 3px solid var(--accent); padding: 6px 12px; margin-top: 12px; }
+  .rule b { color: var(--ink); }
+  .hidden { display: none !important; }
+
+  /* play screen */
+  .hud { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+  .hud .timer { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+  .hud .timer.low { color: var(--bad); }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 28px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.15s; }
+  .question { font-size: 3rem; text-align: center; font-weight: 600; letter-spacing: 0.01em; margin: 10px 0 20px;
+    font-variant-numeric: tabular-nums; min-height: 1.3em; }
+  .answer { width: 100%; font-size: 2.2rem; text-align: center; padding: 12px; border: 2px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .answer.good { border-color: var(--good); background: var(--good-bg); }
+  .answer.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .feedback { text-align: center; min-height: 1.5em; margin-top: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .feedback.bad { color: var(--bad); }
+  .feedback.good { color: var(--good); }
+  .hint { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+
+  /* day-of-week input + guide */
+  .daychips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+  .daychips .chip { font-variant-numeric: tabular-nums; }
+  .guide { font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+  .guide summary { cursor: pointer; color: var(--ink); font-weight: 600; font-size: 0.95rem; }
+  .guide p { margin: 10px 0 0; }
+  .guide ol { margin: 10px 0 0; padding-left: 20px; }
+  .guide li { margin-bottom: 8px; }
+  .guide b { color: var(--ink); }
+  .guide code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px;
+    font-size: 0.88em; font-variant-numeric: tabular-nums; }
+  .guide .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px 8px; margin-top: 8px; }
+  .guide .grid.wide { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+  .guide .note { font-size: 0.85rem; margin-top: 6px; }
+  .guide .calc { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; align-items: baseline;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0 0;
+    font-variant-numeric: tabular-nums; }
+  .guide .calc .cap { grid-column: 1 / -1; color: var(--ink); font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; }
+  .guide .calc .lbl { font-size: 0.85rem; padding: 3px 0; }
+  .guide .calc .val { text-align: right; padding: 3px 0; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
+  .guide .calc .sum { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 5px; }
+  .guide .calc small { display: block; font-size: 0.78rem; opacity: 0.85; }
+  .guide .calc .res { color: var(--accent); font-weight: 600; }
+  .guide .grid span { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px;
+    text-align: center; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; color: var(--muted); font-size: 0.9rem; }
+  .check input { width: auto; }
+
+  /* results */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .stat .v { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 0.8rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
+  td.wrong { color: var(--bad); }
+  td.right { color: var(--good); }
+  .best { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>80 in 8</h1>
+  <p class="sub">Mental arithmetic trainer. Type the answer and press Enter. Esc quits a run.</p>
+
+  <!-- ============ SETUP ============ -->
+  <section id="setup">
+    <div class="tabs">
+      <button class="tab active" data-mode="general">General 80 in 8</button>
+      <button class="tab" data-mode="trach">Trachtenberg</button>
+      <button class="tab" data-mode="two">2-digit × 2-digit</button>
+      <button class="tab" data-mode="date">Date → day</button>
+    </div>
+
+    <div class="card" id="general-opts">
+      <p style="margin:0 0 12px">80 mixed questions, 8 minutes. Addition, subtraction, multiplication, division and squares. A fresh random set every run.</p>
+      <div class="row">
+        <div><label for="g-count">Questions</label><input id="g-count" type="number" min="5" max="200" value="80"></div>
+        <div><label for="g-time">Time limit (min)</label><input id="g-time" type="number" min="1" max="60" step="0.5" value="8"></div>
+      </div>
+      <div class="best" id="g-best"></div>
+    </div>
+
+    <div class="card hidden" id="trach-opts">
+      <div class="row">
+        <div>
+          <label for="t-mult">Multiply by</label>
+          <input id="t-mult" type="number" min="2" max="999" value="12">
+          <div class="chips" id="mult-chips"></div>
+        </div>
+        <div>
+          <label for="t-digits">Digits in the other number</label>
+          <input id="t-digits" type="number" min="1" max="8" value="3">
+          <div class="chips" id="digit-chips"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div><label for="t-count">Questions</label><input id="t-count" type="number" min="5" max="200" value="30"></div>
+        <div><label for="t-time">Time limit (min)</label><input id="t-time" type="number" min="1" max="60" step="0.5" value="5"></div>
+      </div>
+      <div class="rule" id="rule"></div>
+      <div class="best" id="t-best"></div>
+    </div>
+
+    <div class="card hidden" id="two-opts">
+      <p style="margin:0 0 12px">Two-digit by two-digit multiplication, like 45 × 55 or 32 × 56. Both factors are drawn from the range below.</p>
+      <div class="row">
+        <div><label for="w-lo">Smallest factor</label><input id="w-lo" type="number" min="10" max="99" value="11"></div>
+        <div><label for="w-hi">Largest factor</label><input id="w-hi" type="number" min="10" max="99" value="99"></div>
+      </div>
+      <div class="row">
+        <div><label for="w-count">Questions</label><input id="w-count" type="number" min="5" max="200" value="30"></div>
+        <div><label for="w-time">Time limit (min)</label><input id="w-time" type="number" min="1" max="60" step="0.5" value="5"></div>
+      </div>
+      <div class="best" id="w-best"></div>
+    </div>
+
+    <div class="card hidden" id="date-opts">
+      <p style="margin:0 0 12px">You are shown a date — name the day of the week. Type the day's name (<b>wed</b>, <b>sat</b>…)
+        or its number, <b>0 = Sunday</b> through <b>6 = Saturday</b>. Dates use the Gregorian calendar throughout.</p>
+      <div class="row">
+        <div><label for="d-lo">Earliest year</label><input id="d-lo" type="number" min="1583" max="2999" value="1900"></div>
+        <div><label for="d-hi">Latest year</label><input id="d-hi" type="number" min="1583" max="2999" value="2099"></div>
+      </div>
+      <div class="chips" id="year-chips"></div>
+      <div class="row" style="margin-top:14px">
+        <div><label for="d-count">Questions</label><input id="d-count" type="number" min="5" max="200" value="30"></div>
+        <div><label for="d-time">Time limit (min)</label><input id="d-time" type="number" min="1" max="60" step="0.5" value="5"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="d-guide" checked> Keep the guide on screen while I play</label>
+      <div class="guide" id="setup-guide"></div>
+      <div class="best" id="d-best"></div>
+    </div>
+
+    <button class="btn" id="start">Start</button>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="play" class="hidden">
+    <div class="hud">
+      <span id="progress">1 / 80</span>
+      <span class="timer" id="timer">8:00</span>
+      <span id="score">0 ✓ · 0 ✗</span>
+    </div>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="card">
+      <div class="question" id="question"></div>
+      <input class="answer" id="answer" type="text" inputmode="numeric" autocomplete="off" spellcheck="false">
+      <div class="feedback" id="feedback"></div>
+      <div class="daychips hidden" id="daychips"></div>
+      <div class="guide hidden" id="play-guide"></div>
+    </div>
+    <div class="hint">Enter to submit · Esc to quit</div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <h2 style="margin:0 0 14px" id="res-title">Results</h2>
+      <div class="stats">
+        <div class="stat"><div class="v" id="r-score"></div><div class="k">correct</div></div>
+        <div class="stat"><div class="v" id="r-time"></div><div class="k">time used</div></div>
+        <div class="stat"><div class="v" id="r-avg"></div><div class="k">sec / question</div></div>
+      </div>
+      <div class="best" id="r-best"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 10px">Review</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>Question</th><th>Your answer</th><th>Correct</th><th>Time</th></tr></thead>
+          <tbody id="review"></tbody>
+        </table>
+      </div>
+    </div>
+    <button class="btn" id="again">Same settings, new questions</button>
+    <button class="btn secondary" id="back">Change settings</button>
+  </section>
+</main>
+
+<script>
+(() => {
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const rand = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1)) + lo;
+  const pick = (arr) => arr[rand(0, arr.length - 1)];
+  const fmt = (n) => n.toLocaleString('en-US');
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  // ---------- day-of-week naming ----------
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+                  'July', 'August', 'September', 'October', 'November', 'December'];
+
+  // Accepts 0-6 (Sunday = 0), 7 as a second spelling of Sunday, or any unambiguous
+  // prefix of a day name. Single letters work only where they cannot collide: m, w, f.
+  function parseDay(raw) {
+    const s = raw.trim().toLowerCase();
+    if (s === '') return null;
+    if (/^[0-7]$/.test(s)) return parseInt(s, 10) % 7;
+    if (s.length === 1) { const one = { m: 1, w: 3, f: 5 }; return s in one ? one[s] : null; }
+    const hits = [];
+    DAYS.forEach((d, i) => { if (d.toLowerCase().startsWith(s)) hits.push(i); });
+    return hits.length === 1 ? hits[0] : null;
+  }
+
+  const GUIDE = `<details open>
+    <summary>Doomsday method — turning a date into a day</summary>
+    <p>Days are numbered <b>Sun 0 · Mon 1 · Tue 2 · Wed 3 · Thu 4 · Fri 5 · Sat 6</b>. Every year has one weekday —
+      its <b>doomsday</b> — that a handful of easy dates all land on. Find that weekday, then step to your date.</p>
+    <ol>
+      <li><b>Start from the century anchor.</b>
+        <div class="grid wide"><span>1700 → 0 Sun</span><span>1800 → 5 Fri</span><span>1900 → 3 Wed</span><span>2000 → 2 Tue</span></div>
+        <p class="note">The cycle repeats every 400 years, so 2100 is Sunday again.</p></li>
+
+      <li><b>Work out the year's doomsday:</b> take the last two digits as <code>y</code>, add <code>⌊y ÷ 4⌋</code>,
+        reduce mod 7, then add the century anchor.
+        <div class="calc">
+          <span class="cap">1987</span>
+          <span class="lbl">last two digits</span><span class="val">87</span>
+          <span class="lbl">add ⌊87 ÷ 4⌋ = 21</span><span class="val">+ 21</span>
+          <span class="lbl sum">subtotal</span><span class="val sum">108</span>
+          <span class="lbl">reduce mod 7 <small>108 = 15×7 + 3</small></span><span class="val">3</span>
+          <span class="lbl">add the 1900s anchor, Wed</span><span class="val">+ 3</span>
+          <span class="lbl sum">doomsday for 1987</span><span class="val sum res">6 = Saturday</span>
+        </div></li>
+
+      <li><b>Find a doomsday date in that month.</b> Every one of these falls on the year's doomsday:
+        <div class="grid"><span>3 Jan*</span><span>28 Feb*</span><span>14 Mar</span><span>4 Apr</span><span>9 May</span><span>6 Jun</span><span>11 Jul</span><span>8 Aug</span><span>5 Sep</span><span>10 Oct</span><span>7 Nov</span><span>12 Dec</span></div>
+        <p class="note">The even pairs 4/4, 6/6, 8/8, 10/10, 12/12, then “9-to-5 at 7-11” for 9 May, 5 Sep, 11 Jul,
+          7 Nov, plus 14 March (pi day) and the last day of February.
+          <b>*In a leap year</b> January's is the 4th and February's the 29th.</p></li>
+
+      <li><b>Step from it to your date.</b> Add the gap in days to the doomsday, and reduce mod 7 once at the end.
+        <div class="calc">
+          <span class="cap">23 May 1987</span>
+          <span class="lbl">9 May, the doomsday</span><span class="val">6 = Sat</span>
+          <span class="lbl">23 − 9 = 14 days later</span><span class="val">+ 14</span>
+          <span class="lbl sum">subtotal</span><span class="val sum">20</span>
+          <span class="lbl sum">reduce mod 7 <small>20 = 2×7 + 6</small></span><span class="val sum res">6 = Saturday</span>
+        </div>
+        <div class="calc">
+          <span class="cap">18 September 1987</span>
+          <span class="lbl">5 Sep, the doomsday</span><span class="val">6 = Sat</span>
+          <span class="lbl">18 − 5 = 13 days later</span><span class="val">+ 13</span>
+          <span class="lbl sum">subtotal</span><span class="val sum">19</span>
+          <span class="lbl sum">reduce mod 7 <small>19 = 2×7 + 5</small></span><span class="val sum res">5 = Friday</span>
+        </div></li>
+    </ol>
+    <p><b>Leap years</b> are divisible by 4, except century years not divisible by 400 — 1900 was not one, 2000 was.</p>
+  </details>`;
+
+  // ---------- Trachtenberg rules ----------
+  const RULES = {
+    11: 'Add the neighbour. Each digit plus the digit to its right (the rightmost digit has no neighbour, the leading zero keeps the last carry).',
+    12: 'Double the digit and add the neighbour. Work right to left, carry as usual.',
+    6:  'Add half the neighbour to each digit (drop fractions). Add 5 if the digit is odd.',
+    7:  'Double the digit, add half the neighbour. Add 5 if the digit is odd.',
+    5:  'Take half the neighbour (drop fractions). Add 5 if the digit is odd.',
+    9:  'Rightmost digit: subtract from 10. Middle digits: subtract from 9 and add the neighbour. Leading zero: neighbour minus 1.',
+    8:  'Rightmost: subtract from 10, double. Middle: subtract from 9, double, add the neighbour. Leading zero: neighbour minus 2.',
+    4:  'Rightmost: subtract from 10, add 5 if odd. Middle: subtract from 9, add half the neighbour, add 5 if odd. Leading zero: half the neighbour minus 1.',
+    3:  'Rightmost: subtract from 10, double, add 5 if odd. Middle: subtract from 9, double, add half the neighbour, add 5 if odd. Leading zero: half the neighbour minus 2.',
+    2:  'Double each digit, carry as usual.',
+  };
+  function ruleText(m) {
+    if (RULES[m]) return `<b>×${m}:</b> ${RULES[m]}`;
+    return `<b>×${m}:</b> No dedicated Trachtenberg rule for this multiplier. Use the two-finger / unit-tens method, or practise it as plain multiplication.`;
+  }
+
+  // ---------- question generators ----------
+  function genGeneral() {
+    const kind = pick(['add', 'add', 'sub', 'sub', 'mul', 'mul', 'mul', 'div', 'sq', 'add3', 'mul2']);
+    let a, b, q, ans;
+    switch (kind) {
+      case 'add':  a = rand(11, 99);  b = rand(11, 99);  q = `${a} + ${b}`; ans = a + b; break;
+      case 'add3': a = rand(100, 999); b = rand(100, 999); q = `${a} + ${b}`; ans = a + b; break;
+      case 'sub':  a = rand(20, 199); b = rand(10, a - 1); q = `${a} − ${b}`; ans = a - b; break;
+      case 'mul':  a = rand(11, 99);  b = rand(3, 9);    q = `${a} × ${b}`; ans = a * b; break;
+      case 'mul2': a = rand(11, 30);  b = rand(11, 30);  q = `${a} × ${b}`; ans = a * b; break;
+      case 'div':  b = rand(3, 12);   ans = rand(4, 60); a = b * ans; q = `${a} ÷ ${b}`; break;
+      case 'sq':   a = rand(11, 30);  q = `${a}²`; ans = a * a; break;
+    }
+    return { q, ans };
+  }
+
+  function genTrach(mult, digits) {
+    const lo = digits === 1 ? 2 : Math.pow(10, digits - 1);
+    const hi = Math.pow(10, digits) - 1;
+    const a = rand(lo, hi);
+    return { q: `${a} × ${mult}`, ans: a * mult };
+  }
+
+  function genTwoDigit(lo, hi) {
+    const a = rand(lo, hi), b = rand(lo, hi);
+    return { q: `${a} × ${b}`, ans: a * b };
+  }
+
+  function genDate(loY, hiY) {
+    const y = rand(loY, hiY);
+    const m = rand(1, 12);
+    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const d = rand(1, daysInMonth);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return { q: `${d} ${MONTHS[m - 1]} ${y}`, ans: dow, ansText: DAYS[dow], kind: 'day' };
+  }
+
+  function buildSet(cfg) {
+    const set = [];
+    const seen = new Set();
+    let guard = 0;
+    while (set.length < cfg.count && guard++ < cfg.count * 50) {
+      const item = cfg.mode === 'general' ? genGeneral()
+                 : cfg.mode === 'trach'   ? genTrach(cfg.mult, cfg.digits)
+                 : cfg.mode === 'date'    ? genDate(cfg.loY, cfg.hiY)
+                 : genTwoDigit(cfg.lo, cfg.hi);
+      if (seen.has(item.q)) continue;   // no repeats within a run
+      seen.add(item.q);
+      set.push(item);
+    }
+    return set;
+  }
+
+  // ---------- state ----------
+  let mode = 'general';
+  let cfg = null;
+  let set = [];
+  let idx = 0, correct = 0, wrong = 0;
+  let startAt = 0, qStartAt = 0, deadline = 0, tick = null;
+  let log = [];
+  let locked = false;
+
+  // ---------- setup UI ----------
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    mode = t.dataset.mode;
+    $('general-opts').classList.toggle('hidden', mode !== 'general');
+    $('trach-opts').classList.toggle('hidden', mode !== 'trach');
+    $('two-opts').classList.toggle('hidden', mode !== 'two');
+    $('date-opts').classList.toggle('hidden', mode !== 'date');
+    showBest();
+  }));
+
+  const multChips = $('mult-chips');
+  [3, 4, 5, 6, 7, 8, 9, 11, 12].forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = '×' + m; b.type = 'button';
+    b.addEventListener('click', () => { $('t-mult').value = m; syncTrach(); });
+    multChips.appendChild(b);
+  });
+  const digitChips = $('digit-chips');
+  [2, 3, 4, 5, 6].forEach(d => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = d; b.type = 'button';
+    b.addEventListener('click', () => { $('t-digits').value = d; syncTrach(); });
+    digitChips.appendChild(b);
+  });
+  function syncTrach() {
+    const m = parseInt($('t-mult').value, 10);
+    const d = parseInt($('t-digits').value, 10);
+    multChips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.textContent === '×' + m));
+    digitChips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.textContent === String(d)));
+    $('rule').innerHTML = ruleText(m);
+    showBest();
+  }
+  $('t-mult').addEventListener('input', syncTrach);
+  $('t-digits').addEventListener('input', syncTrach);
+  $('g-count').addEventListener('input', showBest);
+  $('g-time').addEventListener('input', showBest);
+  $('t-count').addEventListener('input', showBest);
+  $('t-time').addEventListener('input', showBest);
+  ['w-lo', 'w-hi', 'w-count', 'w-time'].forEach(id => $(id).addEventListener('input', showBest));
+  ['d-lo', 'd-hi', 'd-count', 'd-time'].forEach(id => $(id).addEventListener('input', showBest));
+
+  const yearChips = $('year-chips');
+  [[1900, 2099], [1900, 1999], [2000, 2099], [1800, 2099], [1583, 2999]].forEach(([lo, hi]) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.textContent = `${lo}–${hi}`;
+    b.addEventListener('click', () => { $('d-lo').value = lo; $('d-hi').value = hi; syncYearChips(); });
+    yearChips.appendChild(b);
+  });
+  function syncYearChips() {
+    const lo = $('d-lo').value, hi = $('d-hi').value;
+    yearChips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.textContent === `${lo}–${hi}`));
+    showBest();
+  }
+  $('d-lo').addEventListener('input', syncYearChips);
+  $('d-hi').addEventListener('input', syncYearChips);
+
+  const dayChips = $('daychips');
+  DAYS.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.textContent = `${d.slice(0, 3)} ${i}`;
+    b.addEventListener('click', () => { $('answer').value = d; submit(); });
+    dayChips.appendChild(b);
+  });
+
+  $('setup-guide').innerHTML = GUIDE;
+  $('play-guide').innerHTML = GUIDE;
+
+  // ---------- best scores ----------
+  function bestKey(c) {
+    if (c.mode === 'general') return `best:general:${c.count}:${c.timeMin}`;
+    if (c.mode === 'trach')   return `best:trach:${c.mult}:${c.digits}:${c.count}:${c.timeMin}`;
+    if (c.mode === 'date')    return `best:date:${c.loY}-${c.hiY}:${c.count}:${c.timeMin}`;
+    return `best:two:${c.lo}-${c.hi}:${c.count}:${c.timeMin}`;
+  }
+  function loadBest(c) { try { return JSON.parse(localStorage.getItem(bestKey(c))) || null; } catch { return null; } }
+  function saveBest(c, r) { try { localStorage.setItem(bestKey(c), JSON.stringify(r)); } catch {} }
+  function readCfg() {
+    if (mode === 'general') {
+      return { mode, count: clampInt($('g-count').value, 5, 200, 80), timeMin: clampNum($('g-time').value, 0.5, 60, 8) };
+    }
+    if (mode === 'trach') {
+      return { mode, mult: clampInt($('t-mult').value, 2, 999, 12), digits: clampInt($('t-digits').value, 1, 8, 3),
+               count: clampInt($('t-count').value, 5, 200, 30), timeMin: clampNum($('t-time').value, 0.5, 60, 5) };
+    }
+    if (mode === 'date') {
+      let loY = clampInt($('d-lo').value, 1583, 2999, 1900), hiY = clampInt($('d-hi').value, 1583, 2999, 2099);
+      if (loY > hiY) [loY, hiY] = [hiY, loY];
+      return { mode, loY, hiY, count: clampInt($('d-count').value, 5, 200, 30),
+               timeMin: clampNum($('d-time').value, 0.5, 60, 5), guide: $('d-guide').checked };
+    }
+    let lo = clampInt($('w-lo').value, 10, 99, 11), hi = clampInt($('w-hi').value, 10, 99, 99);
+    if (lo > hi) [lo, hi] = [hi, lo];
+    return { mode, lo, hi, count: clampInt($('w-count').value, 5, 200, 30), timeMin: clampNum($('w-time').value, 0.5, 60, 5) };
+  }
+  function clampInt(v, lo, hi, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); }
+  function clampNum(v, lo, hi, d) { v = parseFloat(v); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); }
+  function showBest() {
+    const c = readCfg();
+    const b = loadBest(c);
+    const el = c.mode === 'general' ? $('g-best') : c.mode === 'trach' ? $('t-best')
+             : c.mode === 'date' ? $('d-best') : $('w-best');
+    el.textContent = b ? `Best for these settings: ${b.correct}/${c.count} in ${mmss(b.secs)}` : 'No best score yet for these settings.';
+  }
+
+  // ---------- run ----------
+  function start() {
+    cfg = readCfg();
+    set = buildSet(cfg);
+    idx = 0; correct = 0; wrong = 0; log = []; locked = false;
+    startAt = performance.now();
+    deadline = startAt + cfg.timeMin * 60 * 1000;
+    $('setup').classList.add('hidden');
+    $('results').classList.add('hidden');
+    $('play').classList.remove('hidden');
+    $('feedback').textContent = '';
+    $('feedback').className = 'feedback';
+    const isDate = cfg.mode === 'date';
+    $('daychips').classList.toggle('hidden', !isDate);
+    $('play-guide').classList.toggle('hidden', !(isDate && cfg.guide));
+    const inp = $('answer');
+    inp.setAttribute('inputmode', isDate ? 'text' : 'numeric');
+    inp.placeholder = isDate ? 'day or 0–6' : '';
+    inp.style.fontSize = isDate ? '1.7rem' : '';
+    showQuestion();
+    tick = setInterval(updateTimer, 100);
+    updateTimer();
+  }
+
+  function showQuestion() {
+    const item = set[idx];
+    $('question').textContent = item.q;
+    $('question').style.fontSize = item.kind === 'day' ? '2.1rem' : '';
+    $('progress').textContent = `${idx + 1} / ${set.length}`;
+    $('score').textContent = `${correct} ✓ · ${wrong} ✗`;
+    $('bar').style.width = `${(idx / set.length) * 100}%`;
+    const inp = $('answer');
+    inp.value = ''; inp.className = 'answer'; inp.disabled = false; inp.focus();
+    qStartAt = performance.now();
+  }
+
+  function submit() {
+    if (locked || !tick) return;
+    const inp = $('answer');
+    const raw = inp.value.replace(/[,\s]/g, '');
+    if (raw === '' || raw === '-') return;
+    const item = set[idx];
+    let given, givenText;
+    if (item.kind === 'day') {
+      given = parseDay(raw);
+      if (given === null) return;          // not a day yet — let them keep typing
+      givenText = DAYS[given];
+    } else {
+      given = parseInt(raw, 10);
+      if (isNaN(given)) return;
+      givenText = fmt(given);
+    }
+    const ok = given === item.ans;
+    const t = (performance.now() - qStartAt) / 1000;
+    log.push({ q: item.q, ans: item.ans, ansText: item.ansText, given, givenText, ok, t });
+    if (ok) correct++; else wrong++;
+    locked = true;
+    inp.classList.add(ok ? 'good' : 'bad');
+    const fb = $('feedback');
+    fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? '✓' : `✗  ${item.q} = ${item.ansText || fmt(item.ans)}`;
+    setTimeout(() => {
+      if (!tick) return;           // run already ended (timed out or quit)
+      locked = false;
+      idx++;
+      if (idx >= set.length) return finish(false);
+      showQuestion();
+      if (ok) { fb.textContent = ''; fb.className = 'feedback'; }
+    }, ok ? 120 : 900);
+  }
+
+  function updateTimer() {
+    const left = Math.max(0, (deadline - performance.now()) / 1000);
+    const el = $('timer');
+    el.textContent = mmss(Math.ceil(left));
+    el.classList.toggle('low', left <= 30);
+    if (left <= 0) finish(true);
+  }
+
+  function finish(timedOut) {
+    clearInterval(tick); tick = null;
+    const secs = Math.min((performance.now() - startAt) / 1000, cfg.timeMin * 60);
+    $('play').classList.add('hidden');
+    $('results').classList.remove('hidden');
+    $('daychips').classList.add('hidden');
+    $('play-guide').classList.add('hidden');
+    const answered = log.length;
+    $('res-title').textContent = timedOut ? `Time's up — ${answered} of ${set.length} answered` : 'Finished';
+    $('r-score').textContent = `${correct} / ${set.length}`;
+    $('r-time').textContent = mmss(secs);
+    $('r-avg').textContent = answered ? (secs / answered).toFixed(1) : '–';
+
+    const prev = loadBest(cfg);
+    const better = !prev || correct > prev.correct || (correct === prev.correct && secs < prev.secs);
+    if (better) saveBest(cfg, { correct, secs });
+    $('r-best').textContent = better
+      ? (prev ? `New best (was ${prev.correct}/${set.length} in ${mmss(prev.secs)})` : 'First result saved as your best.')
+      : `Best for these settings: ${prev.correct}/${set.length} in ${mmss(prev.secs)}`;
+
+    const tb = $('review');
+    tb.innerHTML = '';
+    const rows = [...log.map((r, i) => ({ ...r, i: i + 1 }))];
+    // unanswered questions after timeout
+    for (let i = log.length; i < set.length; i++) rows.push({ i: i + 1, q: set[i].q, ans: set[i].ans,
+      ansText: set[i].ansText, given: null, givenText: null, ok: false, t: null });
+    // wrong first, then unanswered, then correct
+    rows.sort((a, b) => (a.ok - b.ok) || ((a.given === null) - (b.given === null)) || (a.i - b.i));
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.i}</td><td>${r.q}</td>` +
+        `<td class="${r.ok ? 'right' : 'wrong'}">${r.given === null ? '—' : (r.givenText || fmt(r.given))}</td>` +
+        `<td>${r.ansText || fmt(r.ans)}</td><td>${r.t === null ? '—' : r.t.toFixed(1) + 's'}</td>`;
+      tb.appendChild(tr);
+    }
+  }
+
+  function quit() {
+    if (!tick) return;
+    finish(false);
+  }
+
+  // ---------- wiring ----------
+  $('start').addEventListener('click', start);
+  $('again').addEventListener('click', start);
+  $('back').addEventListener('click', () => {
+    $('results').classList.add('hidden');
+    $('setup').classList.remove('hidden');
+    showBest();
+  });
+  $('answer').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    if (e.key === 'Escape') { e.preventDefault(); quit(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !$('setup').classList.contains('hidden') && e.target.tagName !== 'BUTTON') start();
+  });
+
+  syncTrach();
+  syncYearChips();
+  showBest();
+})();
+</script>
+</body>
+</html>
